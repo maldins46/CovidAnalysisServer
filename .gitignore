@@ -301,3 +301,7 @@ $RECYCLE.BIN/
 # End of https://www.toptal.com/developers/gitignore/api/windows,linux,macos,node,intellij+all,visualstudiocode
 
 config.json
+
+
+### Local tool settings ###
+.claude/settings.local.json
