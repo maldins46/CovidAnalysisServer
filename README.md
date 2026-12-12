@@ -1,22 +1,46 @@
 # CovidAnalysis Server Component
 
-This is a service used from the CovidAnalysis project, built with Express and Node.js. The main objective of this component is to handle the notification service, giving the possibility for the client to receive notifications when new data are ready, following the specifications from the [Web Push API](https://developer.mozilla.org/en-US/docs/Web/API/Push_API). The "official" distribution of the server component is accessible from an Heroku instance (synchronized with the `main` branch of this repo), paired with a MongoDB Atlas instance.
+[![CI](https://github.com/maldins46/CovidAnalysisServer/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/maldins46/CovidAnalysisServer/actions/workflows/ci.yml)
+[![License](https://img.shields.io/github/license/maldins46/CovidAnalysisServer)](LICENSE)
+![Top language](https://img.shields.io/github/languages/top/maldins46/CovidAnalysisServer)
 
+> **Archived project.** It is frozen at its original stack (Node.js 14/15, Express 4.16, Mongoose 5) and dependencies are intentionally not updated. The server is no longer deployed.
+
+The backend of [CovidAnalysis](https://github.com/maldins46/CovidAnalysis), built with Express and Node.js. It handled push notifications, so that the client could be told when new data was ready, following the [Web Push API](https://developer.mozilla.org/en-US/docs/Web/API/Push_API). It ran on Heroku, deployed from the `main` branch, with a MongoDB Atlas database.
+
+## Technologies
+
+- **Server:** Node.js, Express, web-push
+- **Database:** MongoDB, through Mongoose
+- **Testing:** Jest, Supertest, mongodb-memory-server
 
 ## Endpoints
 
-While running, the Express server exposes just two endpoints:
-- `POST /subscribe`: intercept request from clients that want to receive notifications when new data are ready. The body of the message must include a well-formed [PushSubscription](https://developer.mozilla.org/en-US/docs/Web/API/PushSubscription);
-- `GET /trigger/{covid, vaccines}`: starts sending notifications to all available subscribers, using the `web-push` library, either for new vaccines data or new covid situation data.
-
+- `GET /publickey`: returns the public VAPID key used to subscribe.
+- `POST /subscribe`: registers a [PushSubscription](https://developer.mozilla.org/en-US/docs/Web/API/PushSubscription) sent in the body.
+- `DELETE /unsubscribe`: removes the subscription with the `endpoint` sent in the body.
+- `GET /trigger/covid`, `GET /trigger/vaccines`: send a notification about new data to all subscribers. Any other value sends a generic one. Protected with basic authentication.
 
 ## Run and test
 
-It is possible to run the server with the script `npm run start`. In order for the service to work, it is necessary to set some enviroment variables. It is possible to specify them directly into an `.env` file, including it in the same directory of the project:
-- **PUBLIC_KEY**: the public key of the Vapid key pair, necessary in order to send push notifications to the subscribers;
-- **PRIVATE_KEY**: the private key of the Vapid key pair, necessary in order to send push notifications to the subscribers;
-- **ENV**: set this value to  ```development``` to use a mock in-memory MongoDB database, instead of a real endpoint; set it to ```production``` in order to use the db accessible from *MONGO_URL*;
-- **MONGO_URL**: the URL connection string to a MongoDB instance.
+Set these environment variables, for example in a `.env` file in the project root:
 
-As it is a Node.js project, tests can be run using the command ```npm test```. 
+- `PUBLIC_KEY`, `PRIVATE_KEY`: a VAPID key pair, which you can create with `npx web-push generate-vapid-keys`.
+- `TRIGGERS_USERNAME`, `TRIGGERS_PASSWORD`: credentials for the trigger endpoints.
+- `ENV`: `production` to use the database at `MONGO_URL`; any other value uses an in-memory database.
+- `MONGO_URL`: connection string of a MongoDB instance.
+- `CLIENT_URL`, `SERVER_URL` (in production) or `CLIENT_DEV_URL`, `SERVER_DEV_URL` (otherwise): the client origin allowed by CORS, and the server address used for notification icons.
 
+Then:
+
+```bash
+npm ci
+npm start
+npm test
+```
+
+The in-memory database downloads an old MongoDB binary, which may not run on recent systems. CI uses Node 14 on Debian bullseye with `MONGOMS_VERSION=4.4.29`.
+
+## License
+
+[MIT](LICENSE)
